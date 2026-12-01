@@ -7,8 +7,17 @@ permissions:
 
 jobs:
   proofs:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Double paths (core Lean)
+            directory: .
+          - name: Prefix and forest bounds (Mathlib)
+            directory: formalizations
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Install elan
@@ -19,5 +28,6 @@ jobs:
           tar xzf elan.tar.gz
           ./elan-init -y --default-toolchain none --no-modify-path
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Check the five proof files
+      - name: Build proofs and check examples and axiom dependencies
+        working-directory: ${{ matrix.directory }}
         run: sh check.sh

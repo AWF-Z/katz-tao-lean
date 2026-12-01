@@ -1,0 +1,6 @@
+name = "katz-tao-lean"
+defaultTargets = ["DoublePath"]
+
+[[lean_lib]]
+name = "DoublePath"
+roots = ["B2Min", "B2Heart", "B2Proj", "B2Step", "B2Chain", "DoublePath"]

@@ -1,9 +1,8 @@
 #!/bin/sh
 set -eu
+cd "$(dirname "$0")"
 
 lean --version
-for source in B2Min.lean B2Heart.lean B2Proj.lean B2Step.lean B2Chain.lean
-do
-    printf 'Checking %s\n' "$source"
-    lean "$source"
-done
+lake --wfail build
+lake env lean -DwarningAsError=true tests/Examples.lean
+lake env lean -DwarningAsError=true tests/Axioms.lean
