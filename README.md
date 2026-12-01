@@ -1,42 +1,42 @@
 # Katz–Tao constructions in Lean 4
 
-Lean 4 proofs from my work on the Katz–Tao sums–differences problem. The main theorem gives a 27/16 lower bound for the `[2,2,K]` prefix family at every length.
+This repository formalizes a 27/16 lower bound for `[2,2,K]` prefix constructions in the Katz–Tao sums–differences problem. It also contains a lower bound for forests and the double-path formalization from Appendix E. [Appendix E](https://zenodo.org/records/23385419/files/structural-obstructions.pdf#page=31) · [Build status](https://github.com/AWF-Z/katz-tao-lean/actions/workflows/proofs.yml)
 
-## The 27/16 prefix bound
+## Main theorem
 
-Every complete `[2,2,K]` prefix construction with legal labels satisfies $16(m+r) \geq 27(4K-t)$, where $m$ is the number of edges, $r$ the number of initial disclosures, and $t$ the number of initially known vertices. For $t<4K$, this puts the score $(m+r)/(4K-t)$ at least $1/80$ above the target of $67/40$. [Theorem statement and proof](formalizations/prefix/RequestProject/Main22K.lean#L459-L512)
+Every complete `[2,2,K]` prefix construction with legal labels satisfies
 
-In the full-body case, a cut with at least three contacts allows two adjacent layers to be contracted. The forcing sequence descends to the shorter construction, giving the induction step. A separate counting argument handles the case where every cut has at most two contacts. [Contraction lemma](formalizations/prefix/RequestProject/Contract22K.lean#L190) · [Sparse case](formalizations/prefix/RequestProject/Main22K.lean#L194) · [Induction on length](formalizations/prefix/RequestProject/Main22K.lean#L231)
+$$
+16(m+r) \ge 27(4K-t),
+$$
 
-## Forest bound
+where $m$ is the number of edges, $r$ is the number of initial disclosures, and $t$ is the number of initially known vertices. For $t < 4K$, the score $(m+r)/(4K-t)$ is at least $27/16$ for every length $K$. This excludes the target $67/40$ throughout the family. [Main theorem](formalizations/prefix/RequestProject/Main22K.lean#L459) · [Score bound](formalizations/prefix/RequestProject/Main22K.lean#L487)
 
-For complete forcing on a finite height-certified forest with proper directions, the total number of edges and disclosures is at least twice the number of initially unknown vertices. The proof eliminates leaves and derives the bound from an injective linear map. A single vertex with two independent disclosures attains equality. [Leaf elimination](formalizations/forests/ForestCost.lean#L144) · [Forest theorem](formalizations/forests/ForestCost.lean#L395) · [Equality example](formalizations/forests/ForestCost.lean#L545)
+When all three body labels are present, the proof proceeds by induction on $K$. A cut with at least three contacts permits contraction of adjacent layers while preserving a complete forcing sequence. A counting argument handles the case in which every cut has at most two contacts. [Contraction lemma](formalizations/prefix/RequestProject/Contract22K.lean#L190) · [Sparse case](formalizations/prefix/RequestProject/Main22K.lean#L194) · [Induction](formalizations/prefix/RequestProject/Main22K.lean#L231)
 
-The rank-two lemma requires proper exposure of each input row on the block. Under this hypothesis, forcing a vertex in an initially unknown block requires two linearly independent exposures. Without it, the single row `x − y` forces equality at one vertex. [Counterexample](formalizations/forests/ArithSoundness.lean#L352) · [Corrected rank-two theorem](formalizations/forests/LegalExposure.lean#L18)
+## Other formalized results
 
-## Double paths
+| Result | Statement | Lean proof |
+| --- | --- | --- |
+| Forest bound | For a height-certified forest on $n$ vertices with proper directions, complete forcing implies $m+r \ge 2(n-t)$. A one-vertex example attains equality. | [Theorem](formalizations/forests/ForestCost.lean#L395) · [Equality case](formalizations/forests/ForestCost.lean#L545) |
+| Rank-two exposure | If every input row has proper exposure on an initially unknown block, reaching any vertex in the block requires two linearly independent exposures. A single difference row gives a counterexample when the hypothesis is dropped. | [Theorem](formalizations/forests/LegalExposure.lean#L18) · [Counterexample](formalizations/forests/ArithSoundness.lean#L352) |
+| Double paths | For either copy of a finite double path, if its two coordinates agree on every admissible integer state at the centre, both vanish there. Allowing the direction spanned by $(2,1)$ yields a counterexample. | [Theorem](B2Chain.lean#L339-L368) · [Counterexample](B2Heart.lean#L82-L87) |
 
-For either copy of a finite double path, equality of the two coordinates at every admissible integer state in the centre implies that both vanish throughout the centre. The extra direction spanned by (2, 1) gives a counterexample at (−1, 0, −1, −1), where both first-copy coordinates equal −1. [Main implications](B2Chain.lean#L339-L368) · [Direction counterexample](B2Heart.lean#L76-L87)
+The double-path decision procedure searches $\{-1,0,1\}^4$ for a counterexample. Its completeness theorem relates this finite search to coordinate equality over all admissible integer states. [Correctness proof](DoublePath.lean#L102) · [Examples](tests/Examples.lean)
 
-These are the original five standalone files from Appendix E of *Sharp colour bounds and structural obstructions for three-direction sums–differences constructions*. The appendix derives the chain model from the geometry. The files are reproduced verbatim under the supplement’s CC BY-NC-ND 4.0 license. [Read Appendix E](https://zenodo.org/records/23385419/files/structural-obstructions.pdf#page=31) · [Archived source and license](https://doi.org/10.5281/zenodo.23385419)
+## Build
 
-| File | Result |
-| --- | --- |
-| [B2Min.lean](B2Min.lean) | The base implication for all 125 triples of admissible subspaces, in both copies. |
-| [B2Heart.lean](B2Heart.lean) | Subspace intersection and addition, and the extra-direction counterexample. |
-| [B2Proj.lean](B2Proj.lean) | The projection formulas for the readings x, y and x + y. |
-| [B2Step.lean](B2Step.lean) | The change in endpoint constraints across one labelled pair of rails. |
-| [B2Chain.lean](B2Chain.lean) | Composition along a chain and the final implications for both copies. |
-
-A later companion turns the centre theorem into a decision procedure. Either it returns an admissible integer point where the coordinates differ, or it certifies that they vanish on every admissible integer point. A proof establishes why searching just 81 small points suffices. [Decision procedure](DoublePath.lean) · [Worked examples](tests/Examples.lean)
-
-## Reproduce the proofs
-
-Install [elan](https://github.com/leanprover/elan), then run these commands from the repository root.
+With [elan](https://github.com/leanprover/elan) installed, run both checks from the repository root.
 
 ```sh
-sh check.sh                         # Double paths and examples · core Lean 4.35.0
-(cd formalizations && sh check.sh)  # Prefix and forest theorems · Lean/Mathlib 4.28.0
+sh check.sh                         # Double paths, Lean 4.35.0 (core)
+(cd formalizations && sh check.sh)  # Prefix and forest bounds, Lean/Mathlib 4.28.0
 ```
 
-The second command downloads the pinned Mathlib dependencies and their build cache on first use. Both suites compile the proof sources and check the axioms of their main results. The Mathlib formalizations were developed with assistance from Aristotle during the original investigation. The executable double-path companion was added later. [Mathlib axiom audit](formalizations/Audit.lean) · [Core Lean axiom audit](tests/Axioms.lean) · [GitHub Actions](https://github.com/AWF-Z/katz-tao-lean/actions/workflows/proofs.yml)
+Each script builds the proofs and checks the axiom dependencies of the main declarations. The Mathlib build fetches its pinned dependencies and build cache. [Core audit](tests/Axioms.lean) · [Mathlib audit](formalizations/Audit.lean)
+
+## Source and acknowledgments
+
+The five standalone double-path files reproduce the Appendix E supplement to *Sharp colour bounds and structural obstructions for three-direction sums–differences constructions* verbatim under CC BY-NC-ND 4.0. [Archived supplement and license](https://doi.org/10.5281/zenodo.23385419) · [Base lemma](B2Min.lean) · [Subspaces](B2Heart.lean) · [Projections](B2Proj.lean) · [Rail step](B2Step.lean) · [Chains](B2Chain.lean)
+
+Aristotle assisted with the Mathlib formalizations during the original investigation. The executable double-path decision procedure is a later addition.
