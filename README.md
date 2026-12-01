@@ -1,22 +1,22 @@
 # Katz–Tao constructions in Lean 4
 
-How many constraints does it take to force every vertex of a construction? In Atrin Farnamfar’s work on the Katz–Tao sums–differences problem, a candidate construction specifies linear relations between pairs of coordinates. A legal move uses those relations and the vertices already known to establish that the two coordinates at another vertex agree. The aim is to reach every vertex as economically as possible.
+Lean 4 proofs from my work on the Katz–Tao sums–differences problem. The main theorem gives a 27/16 lower bound for the `[2,2,K]` prefix family at every length.
 
-## A lower bound at every length
+## The 27/16 prefix bound
 
-The `[2,2,K]` construction has four vertices in each of `K` layers. Count its edges and initial disclosures, then divide by the number of vertices still to be forced. **Every legal construction in this family that reaches all its vertices has a score of at least 27/16**, whenever the denominator is positive. That rules out the target 67/40 for this entire family, by exactly 1/80. The theorem allows any length, any allowed choice of labels, and any initial set of known vertices. [Theorem statement and proof](formalizations/prefix/RequestProject/Main22K.lean#L459-L512)
+Every complete `[2,2,K]` prefix construction with legal labels satisfies $16(m+r) \geq 27(4K-t)$, where $m$ is the number of edges, $r$ the number of initial disclosures, and $t$ the number of initially known vertices. For $t<4K$, this puts the score $(m+r)/(4K-t)$ at least $1/80$ above the target of $67/40$. [Theorem statement and proof](formalizations/prefix/RequestProject/Main22K.lean#L459-L512)
 
-The central step explains why adding layers cannot evade the bound. If two neighboring layers have enough connections, the proof contracts them into one and transports the forcing sequence to the shorter construction. Sparse connections require a separate counting argument. [Contraction lemma](formalizations/prefix/RequestProject/Contract22K.lean#L190) · [Sparse case](formalizations/prefix/RequestProject/Main22K.lean#L194) · [Induction on length](formalizations/prefix/RequestProject/Main22K.lean#L231)
+In the full-body case, a cut with at least three contacts allows two adjacent layers to be contracted. The forcing sequence descends to the shorter construction, giving the induction step. A separate counting argument handles the case where every cut has at most two contacts. [Contraction lemma](formalizations/prefix/RequestProject/Contract22K.lean#L190) · [Sparse case](formalizations/prefix/RequestProject/Main22K.lean#L194) · [Induction on length](formalizations/prefix/RequestProject/Main22K.lean#L231)
 
-## Why forests cost two constraints per unknown vertex
+## Forest bound
 
-Take a construction with no cycles. If ten vertices are initially unknown, completely forcing them requires at least twenty edges and disclosures combined. The Lean theorem gives the bound for every finite height-certified forest with proper directions. Its proof removes leaves to describe which coordinate pairs are still possible at a vertex, then uses an injective linear map to obtain the count. The one-vertex example attains equality. [Leaf elimination](formalizations/forests/ForestCost.lean#L144) · [Forest theorem](formalizations/forests/ForestCost.lean#L395) · [Equality example](formalizations/forests/ForestCost.lean#L545)
+For complete forcing on a finite height-certified forest with proper directions, the total number of edges and disclosures is at least twice the number of initially unknown vertices. The proof eliminates leaves and derives the bound from an injective linear map. A single vertex with two independent disclosures attains equality. [Leaf elimination](formalizations/forests/ForestCost.lean#L144) · [Forest theorem](formalizations/forests/ForestCost.lean#L395) · [Equality example](formalizations/forests/ForestCost.lean#L545)
 
-One hypothesis matters even at a single vertex. If an input row can directly disclose the difference `x − y`, a single row can force equality. That gives a counterexample to an unrestricted claim that reaching a new block always requires two independent row exposures. The corrected theorem states exactly which directions suffice and proves it under that hypothesis. [Counterexample](formalizations/forests/ArithSoundness.lean#L352) · [Corrected rank-two theorem](formalizations/forests/LegalExposure.lean#L18)
+The rank-two lemma requires proper exposure of each input row on the block. Under this hypothesis, forcing a vertex in an initially unknown block requires two linearly independent exposures. Without it, the single row `x − y` forces equality at one vertex. [Counterexample](formalizations/forests/ArithSoundness.lean#L352) · [Corrected rank-two theorem](formalizations/forests/LegalExposure.lean#L18)
 
-## Double paths and the published supplement
+## Double paths
 
-At the centre of a double path, suppose the two coordinates in one copy agree at every admissible integer state. Then both vanish throughout the centre, for chains of any finite length. Allowing the extra direction spanned by (2, 1) breaks the implication. At the admissible point (−1, 0, −1, −1), both first-copy coordinates equal −1. [Main implications](B2Chain.lean#L339-L368) · [Direction counterexample](B2Heart.lean#L76-L87)
+For either copy of a finite double path, equality of the two coordinates at every admissible integer state in the centre implies that both vanish throughout the centre. The extra direction spanned by (2, 1) gives a counterexample at (−1, 0, −1, −1), where both first-copy coordinates equal −1. [Main implications](B2Chain.lean#L339-L368) · [Direction counterexample](B2Heart.lean#L76-L87)
 
 These are the original five standalone files from Appendix E of *Sharp colour bounds and structural obstructions for three-direction sums–differences constructions*. The appendix derives the chain model from the geometry. The files are reproduced verbatim under the supplement’s CC BY-NC-ND 4.0 license. [Read Appendix E](https://zenodo.org/records/23385419/files/structural-obstructions.pdf#page=31) · [Archived source and license](https://doi.org/10.5281/zenodo.23385419)
 
